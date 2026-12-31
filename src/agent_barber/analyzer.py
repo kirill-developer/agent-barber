@@ -968,6 +968,7 @@ def analyze(
     tokenizer_mode: str,
     trace: Optional[TraceSummary] = None,
     harness: str = "claude-code",
+    extra_notes: Optional[List[str]] = None,
 ) -> AuditResult:
     """Run static context analysis and TRIZ trimming diagnostics on scanned artifacts."""
     if harness not in HARNESS_MODES:
@@ -977,6 +978,8 @@ def analyze(
 
     is_lazy = harness in LAZY_SKILL_HARNESSES
     if not artifacts and trace is None:
+        empty_notes = list(extra_notes) if extra_notes else []
+        empty_notes.append("No supported agent context files or exported MCP JSON schemas found.")
         return AuditResult(
             target_paths=target_paths,
             tokenizer_mode=tokenizer_mode,
@@ -992,7 +995,7 @@ def analyze(
             estimated_eager_tokens_reducible=0,
             trace_summary=None,
             harness=harness,
-            notes=["No supported agent context files or exported MCP JSON schemas found."],
+            notes=empty_notes,
         )
 
     inventory, eager_mcp_tools, deferred_mcp_tools, disabled_mcp_tools = _build_inventory(
@@ -1028,7 +1031,7 @@ def analyze(
     ]
 
     issues: List[InteractionIssue] = []
-    notes: List[str] = []
+    notes: List[str] = list(extra_notes) if extra_notes else []
     issues.extend(_detect_clashes(prepared_prose, is_lazy=is_lazy))
     issues.extend(_detect_cache_busters(artifacts, is_lazy=is_lazy))
     issues.extend(_detect_duplicates(prose_artifacts, is_lazy=is_lazy))

@@ -144,7 +144,7 @@ ln -s "$(pwd)/skills/agent-barber" ~/.gemini/config/skills/agent-barber
 ```
 
 ## Security & Scope Notes
-- **Symlinks disabled by default** (`--follow-symlinks` opt-in). Even when enabled, real-path containment rejects any symlink pointing outside the scan root. Regular-file checks and byte caps avoid FIFO hangs and huge lockfiles/JSON dumps.
+- **Symlinks disabled by default** (safe for untrusted repos and CI); skipped symlinks are noted in the report. Pass `--follow-symlinks` to audit symlinked local skill directories (such as `~/.gemini/config/skills` or `~/.claude/skills` managed by `npx skills` or `ln -s`), with cycle detection and file-size caps enforced.
 - **Markdown/HTML escaping** protects `$GITHUB_STEP_SUMMARY` from injection via untrusted repo strings.
 - **Known limits:** heuristic tokenizer unless `tiktoken` (`cl100k_base`) is installed; audits config files and exported MCP JSON schemas rather than TS/Python MCP server source code; regex detectors cannot verify semantic preservation, so run your own evals after trimming.
 

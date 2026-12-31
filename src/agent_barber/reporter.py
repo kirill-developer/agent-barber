@@ -157,6 +157,12 @@ def render_markdown(result: AuditResult, econ: EconomicsComparison) -> str:
                 "",
             ]
         )
+        if result.notes:
+            lines.append("## Notes")
+            lines.append("")
+            for note in result.notes:
+                lines.append(f"- {_esc(note)}")
+            lines.append("")
         return "\n".join(lines)
 
     cost_delta = econ.design_time_10k_usd - econ.baseline_10k_usd

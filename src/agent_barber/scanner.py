@@ -286,7 +286,11 @@ def _extract_mcp_config_metadata(content: str) -> Dict[str, Any]:
     return {"servers": servers}
 
 
-def _iter_files(root: Path, follow_symlinks: bool) -> List[Path]:
+def _iter_files(
+    root: Path,
+    follow_symlinks: bool,
+    stats: Optional[Dict[str, int]] = None,
+) -> List[Path]:
     found: List[Path] = []
     if not root.exists():
         raise FileNotFoundError(f"Path does not exist: {root}")
@@ -300,20 +304,37 @@ def _iter_files(root: Path, follow_symlinks: bool) -> List[Path]:
         if real_dir in visited_dirs:
             dirnames[:] = []
             continue
-        if not _is_within_root(Path(real_dir), root_real, root_is_file=False):
+        if not follow_symlinks and not _is_within_root(
+            Path(real_dir), root_real, root_is_file=False
+        ):
             dirnames[:] = []
             continue
         visited_dirs.add(real_dir)
 
         # Keep .github/ (for .github/copilot-instructions.md); skip only .git.
-        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS and d != ".git")
+        kept_dirs: List[str] = []
+        for d in sorted(dirnames):
+            if d in IGNORED_DIRS or d == ".git":
+                continue
+            if not follow_symlinks and (Path(dirpath) / d).is_symlink():
+                if stats is not None:
+                    stats["skipped_symlinks"] = stats.get("skipped_symlinks", 0) + 1
+                continue
+            kept_dirs.append(d)
+        dirnames[:] = kept_dirs
         for fname in sorted(filenames):
             found.append(Path(dirpath) / fname)
     return found
 
 
-def scan_paths(paths: List[Path], follow_symlinks: bool = False) -> Tuple[List[Artifact], str]:
-    """Scan directories or files for agent context artifacts safely within scan roots."""
+def scan_paths(
+    paths: List[Path],
+    follow_symlinks: bool = False,
+    stats: Optional[Dict[str, int]] = None,
+) -> Tuple[List[Artifact], str]:
+    """Scan directories or files for agent context artifacts."""
+    if stats is not None:
+        stats["skipped_symlinks"] = stats.get("skipped_symlinks", 0)
     resolved_roots = [p.expanduser() for p in paths]
     artifacts: List[Artifact] = []
     seen_real_files: Set[str] = set()
@@ -324,11 +345,14 @@ def scan_paths(paths: List[Path], follow_symlinks: bool = False) -> Tuple[List[A
             raise FileNotFoundError(f"Path does not exist: {root}")
         root_is_file = root.is_file()
         root_real = Path(os.path.realpath(str(root)))
-        for fpath in _iter_files(root, follow_symlinks=follow_symlinks):
-            if not follow_symlinks and fpath.is_symlink():
-                continue
-            if not _is_within_root(fpath, root_real, root_is_file=root_is_file):
-                continue
+        for fpath in _iter_files(root, follow_symlinks=follow_symlinks, stats=stats):
+            if not follow_symlinks:
+                if fpath.is_symlink():
+                    if stats is not None:
+                        stats["skipped_symlinks"] = stats.get("skipped_symlinks", 0) + 1
+                    continue
+                if not _is_within_root(fpath, root_real, root_is_file=root_is_file):
+                    continue
             real_file = os.path.realpath(str(fpath))
             if real_file in seen_real_files:
                 continue

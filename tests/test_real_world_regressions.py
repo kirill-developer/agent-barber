@@ -67,18 +67,39 @@ class TestRealWorldRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as outer, tempfile.TemporaryDirectory() as repo:
             secret = Path(outer) / "secret.md"
             secret.write_text("TOP_SECRET_VALUE=12345\n", encoding="utf-8")
-            link = Path(repo) / "CLAUDE.md"
-            link.symlink_to(secret)
-            (Path(repo) / "AGENTS.md").write_text("# Clean\n", encoding="utf-8")
+            ext_skill = Path(outer) / "linked-skill"
+            ext_skill.mkdir()
+            (ext_skill / "SKILL.md").write_text("---\nname: linked-skill\n---\nHello\n", encoding="utf-8")
 
-            arts_default, _ = scan_paths([Path(repo)])
-            rels = {a.rel_path for a in arts_default}
-            self.assertIn("AGENTS.md", rels)
-            self.assertNotIn("CLAUDE.md", rels)
+            link_file = Path(repo) / "CLAUDE.md"
+            link_file.symlink_to(secret)
+            link_dir = Path(repo) / "linked-skill"
+            link_dir.symlink_to(ext_skill)
+            cycle_dir = Path(repo) / "loop"
+            cycle_dir.symlink_to(repo)
 
-            # Even with follow_symlinks=True, root containment blocks escaping symlinks.
+            stats_default: dict[str, int] = {}
+            arts_default, mode = scan_paths([Path(repo)], stats=stats_default)
+            self.assertEqual(arts_default, [])
+            self.assertGreaterEqual(stats_default.get("skipped_symlinks", 0), 2)
+
+            empty_res = analyze(
+                arts_default,
+                [repo],
+                mode,
+                extra_notes=[
+                    f"Skipped {stats_default['skipped_symlinks']} symlink(s) (symlinks are disabled by default). Re-run with --follow-symlinks or audit the symlink target directory directly."
+                ],
+            )
+            econ = simulate_session(0, 0)
+            md = render_markdown(empty_res, econ)
+            self.assertIn("--follow-symlinks", md)
+
+            # Explicit --follow-symlinks follows linked skill dirs and avoids symlink cycles.
             arts_follow, _ = scan_paths([Path(repo)], follow_symlinks=True)
-            self.assertNotIn("CLAUDE.md", {a.rel_path for a in arts_follow})
+            rels = {a.rel_path for a in arts_follow}
+            self.assertIn("CLAUDE.md", rels)
+            self.assertIn("linked-skill/SKILL.md", rels)
 
     def test_negation_and_linter_invocation_not_false_positives(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

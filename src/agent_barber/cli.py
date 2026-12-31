@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from . import __version__
 from .analyzer import HARNESS_MODES, analyze
@@ -41,12 +41,23 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         return 2
 
     paths = [Path(p) for p in args.paths]
+    scan_stats: Dict[str, int] = {}
     try:
-        artifacts, tok_mode = scan_paths(paths, follow_symlinks=args.follow_symlinks)
+        artifacts, tok_mode = scan_paths(
+            paths, follow_symlinks=args.follow_symlinks, stats=scan_stats
+        )
         trace = parse_trace(Path(args.trace).expanduser()) if args.trace else None
     except FileNotFoundError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    extra_notes: List[str] = []
+    skipped = scan_stats.get("skipped_symlinks", 0)
+    if skipped > 0:
+        extra_notes.append(
+            f"Skipped {skipped} symlink(s) (symlinks are disabled by default). "
+            "Re-run with --follow-symlinks or audit the symlink target directory directly."
+        )
 
     result = analyze(
         artifacts,
@@ -54,6 +65,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         tok_mode,
         trace=trace,
         harness=args.harness,
+        extra_notes=extra_notes,
     )
 
     projected_trimmed = max(0, result.eager_tokens - result.estimated_eager_tokens_reducible)
@@ -92,9 +104,15 @@ def _cmd_compare(args: argparse.Namespace) -> int:
 
     before_path = Path(args.before_dir)
     after_path = Path(args.after_dir)
+    before_stats: Dict[str, int] = {}
+    after_stats: Dict[str, int] = {}
     try:
-        b_arts, b_mode = scan_paths([before_path], follow_symlinks=args.follow_symlinks)
-        a_arts, a_mode = scan_paths([after_path], follow_symlinks=args.follow_symlinks)
+        b_arts, b_mode = scan_paths(
+            [before_path], follow_symlinks=args.follow_symlinks, stats=before_stats
+        )
+        a_arts, a_mode = scan_paths(
+            [after_path], follow_symlinks=args.follow_symlinks, stats=after_stats
+        )
         before_trace = parse_trace(Path(args.trace).expanduser()) if args.trace else None
         after_trace = (
             parse_trace(Path(args.after_trace).expanduser()) if args.after_trace else None
@@ -103,11 +121,34 @@ def _cmd_compare(args: argparse.Namespace) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
+    b_notes: List[str] = []
+    if before_stats.get("skipped_symlinks", 0) > 0:
+        b_notes.append(
+            f"Skipped {before_stats['skipped_symlinks']} symlink(s) (symlinks are disabled by default). "
+            "Re-run with --follow-symlinks or audit the symlink target directory directly."
+        )
+    a_notes: List[str] = []
+    if after_stats.get("skipped_symlinks", 0) > 0:
+        a_notes.append(
+            f"Skipped {after_stats['skipped_symlinks']} symlink(s) (symlinks are disabled by default). "
+            "Re-run with --follow-symlinks or audit the symlink target directory directly."
+        )
+
     before_res = analyze(
-        b_arts, [str(before_path)], b_mode, trace=before_trace, harness=args.harness
+        b_arts,
+        [str(before_path)],
+        b_mode,
+        trace=before_trace,
+        harness=args.harness,
+        extra_notes=b_notes,
     )
     after_res = analyze(
-        a_arts, [str(after_path)], a_mode, trace=after_trace, harness=args.harness
+        a_arts,
+        [str(after_path)],
+        a_mode,
+        trace=after_trace,
+        harness=args.harness,
+        extra_notes=a_notes,
     )
 
     econ = simulate_session(
@@ -149,7 +190,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_audit.add_argument("--turns", type=int, default=30)
     p_audit.add_argument("--append-tokens", type=int, default=600)
-    p_audit.add_argument("--follow-symlinks", action="store_true", default=False)
+    p_audit.add_argument(
+        "--follow-symlinks",
+        action="store_true",
+        default=False,
+        help="Follow symlinked files and skill directories (avoid on untrusted repos).",
+    )
     p_audit.add_argument("--format", choices=["md", "json"], default="md")
     p_audit.add_argument("--out", help="Write report to file path.")
     p_audit.add_argument("--fail-below", type=int, help="Exit 1 if Prefix Hygiene Score < N.")
@@ -173,7 +219,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_cmp.add_argument("--turns", type=int, default=30)
     p_cmp.add_argument("--append-tokens", type=int, default=600)
-    p_cmp.add_argument("--follow-symlinks", action="store_true", default=False)
+    p_cmp.add_argument(
+        "--follow-symlinks",
+        action="store_true",
+        default=False,
+        help="Follow symlinked files and skill directories (avoid on untrusted repos).",
+    )
     p_cmp.add_argument("--out", help="Write comparison report to file path.")
     p_cmp.set_defaults(func=_cmd_compare)
 
