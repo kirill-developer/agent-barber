@@ -1,0 +1,17 @@
+{
+  "name": "git_branch_list",
+  "server": "git_core",
+  "defer_loading": false,
+  "description": "Run git_branch_list.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target"
+    ]
+  }
+}

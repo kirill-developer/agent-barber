@@ -1,0 +1,17 @@
+{
+  "name": "git_diff",
+  "server": "git_core",
+  "defer_loading": false,
+  "description": "Run git_diff.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target"
+    ]
+  }
+}

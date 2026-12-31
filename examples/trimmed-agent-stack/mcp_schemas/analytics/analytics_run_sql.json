@@ -1,0 +1,17 @@
+{
+  "name": "analytics_run_sql",
+  "server": "analytics",
+  "defer_loading": true,
+  "description": "Run analytics_run_sql on analytics.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target_id"
+    ]
+  }
+}

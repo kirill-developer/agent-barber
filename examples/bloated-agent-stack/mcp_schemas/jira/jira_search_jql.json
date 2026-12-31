@@ -1,0 +1,39 @@
+{
+  "name": "jira_search_jql",
+  "server": "jira",
+  "description": "Execute jira_search_jql via jira MCP server. Provides full enterprise-grade schema documentation, retry semantics, pagination cursors, idempotency guidelines, audit metadata fields, rate-limit headers, and historical backwards-compatibility behavior for legacy API consumers across multi-region deployments. Always inspect every nested response attribute carefully before constructing follow-up queries.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target_id": {
+        "type": "string",
+        "description": "Primary resource identifier passed to jira_search_jql. Must match server canonical format and workspace tenant scope."
+      },
+      "workspace": {
+        "type": "string",
+        "description": "Optional workspace slug or tenant identifier used for routing and audit attribution across regions."
+      },
+      "filter_query": {
+        "type": "string",
+        "description": "Optional structured filter expression supporting boolean clauses, field selectors, and time-range boundaries."
+      },
+      "include_metadata": {
+        "type": "boolean",
+        "default": true,
+        "description": "When true, attaches verbose provenance headers, actor histories, checksums, and nested diagnostic records."
+      },
+      "pagination_cursor": {
+        "type": "string",
+        "description": "Opaque cursor token returned by a previous call for deterministic forward pagination across large result sets."
+      },
+      "page_size": {
+        "type": "integer",
+        "default": 50,
+        "description": "Maximum records per page (1-250). Higher values produce large tool outputs that increase context utilization."
+      }
+    },
+    "required": [
+      "target_id"
+    ]
+  }
+}

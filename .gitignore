@@ -1,0 +1,37 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Packaging & build artifacts
+dist/
+build/
+*.egg-info/
+.eggs/
+wheels/
+*.whl
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local / personal audit reports
+reports/local_*.md

@@ -1,0 +1,17 @@
+{
+  "name": "git_commit",
+  "server": "git_core",
+  "defer_loading": false,
+  "description": "Run git_commit.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target"
+    ]
+  }
+}

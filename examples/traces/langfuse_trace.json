@@ -1,0 +1,542 @@
+{
+  "id": "trace-langfuse-8841",
+  "name": "release-readiness-agent",
+  "tools": [
+    "git_diff",
+    "jira_search_jql",
+    "slack_list_channels"
+  ],
+  "observations": [
+    {
+      "id": "obs_root",
+      "type": "SPAN",
+      "name": "release-readiness-agent",
+      "input": {
+        "goal": "Summarize open cache regression tickets and diff"
+      },
+      "output": {
+        "status": "completed"
+      }
+    },
+    {
+      "id": "obs_gen_1",
+      "parentObservationId": "obs_root",
+      "type": "GENERATION",
+      "name": "planner-llm-turn-1",
+      "model": "claude-sonnet-4-5",
+      "input": "Plan tool calls",
+      "output": "Call git_diff and jira_search_jql"
+    },
+    {
+      "id": "obs_tool_1",
+      "parentObservationId": "obs_root",
+      "type": "TOOL",
+      "name": "git_diff",
+      "input": {
+        "base": "main"
+      },
+      "output": "diff --git a/cache.py b/cache.py\n+ttl = 300\n"
+    },
+    {
+      "id": "obs_tool_2",
+      "parentObservationId": "obs_root",
+      "type": "SPAN",
+      "name": "search-open-incidents",
+      "metadata": {
+        "tool_name": "jira_search_jql"
+      },
+      "input": {
+        "jql": "project = PLAT AND status != Done"
+      },
+      "output": {
+        "rows": [
+          {
+            "ticket": "PLAT-1001",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-01 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1002",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-02 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1003",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-03 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1004",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-04 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1005",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-05 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1006",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-06 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1007",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-07 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1008",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-08 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1009",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-09 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1010",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-10 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1011",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-11 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1012",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-12 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1013",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-13 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1014",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-14 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1015",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-15 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1016",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-16 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1017",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-17 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1018",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-18 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1019",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-19 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1020",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-20 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1021",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-21 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1022",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-22 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1023",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-23 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1024",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-24 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1025",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-25 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1026",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-26 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1027",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-27 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1028",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-28 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1029",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-29 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1030",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-30 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1031",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-31 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1032",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-32 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1033",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-33 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1034",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-34 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1035",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-35 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1036",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-36 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1037",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-37 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1038",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-38 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1039",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-39 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1040",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-40 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1041",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-41 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1042",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-42 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1043",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-43 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1044",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-44 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1045",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-45 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1046",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-46 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1047",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-47 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1048",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-48 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1049",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-49 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1050",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-50 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1051",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-51 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1052",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-52 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1053",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-53 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1054",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-54 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1055",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-55 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1056",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-56 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1057",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-57 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1058",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-58 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1059",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-59 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1060",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-60 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1061",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-61 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1062",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-62 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1063",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-63 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1064",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-64 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1065",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-65 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1066",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-66 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1067",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-67 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1068",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-68 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1069",
+            "status": "In Progress",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-69 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1070",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-70 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1071",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-71 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1072",
+            "status": "In Progress",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-72 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1073",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-73 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1074",
+            "status": "Open",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-74 after rollout wave 4 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1075",
+            "status": "In Progress",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-75 after rollout wave 0 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1076",
+            "status": "Open",
+            "owner": "oncall-team-0",
+            "summary": "Investigate cache invalidation regression on cluster node-76 after rollout wave 1 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1077",
+            "status": "Open",
+            "owner": "oncall-team-1",
+            "summary": "Investigate cache invalidation regression on cluster node-77 after rollout wave 2 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1078",
+            "status": "In Progress",
+            "owner": "oncall-team-2",
+            "summary": "Investigate cache invalidation regression on cluster node-78 after rollout wave 3 with elevated p99 read latency"
+          },
+          {
+            "ticket": "PLAT-1079",
+            "status": "Open",
+            "owner": "oncall-team-3",
+            "summary": "Investigate cache invalidation regression on cluster node-79 after rollout wave 4 with elevated p99 read latency"
+          }
+        ],
+        "query_ms": 482,
+        "truncated": false
+      }
+    },
+    {
+      "id": "obs_gen_2",
+      "parentObservationId": "obs_root",
+      "type": "GENERATION",
+      "name": "summary-llm-turn-2",
+      "model": "claude-sonnet-4-5",
+      "input": "Draft release summary",
+      "output": "Found 79 open PLAT cache tickets and a TTL adjustment in cache.py."
+    }
+  ]
+}

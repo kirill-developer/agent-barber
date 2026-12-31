@@ -1,0 +1,17 @@
+{
+  "name": "analytics_get_schema",
+  "server": "analytics",
+  "defer_loading": true,
+  "description": "Run analytics_get_schema on analytics.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "target_id"
+    ]
+  }
+}

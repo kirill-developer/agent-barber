@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-barber"
+version = "0.1.0"
+description = "Context linter and prompt-cache cost auditor for AI agent repos, inspired by TRIZ trimming."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "agent-barber contributors" },
+]
+keywords = [
+    "triz",
+    "ai-agents",
+    "context-engineering",
+    "prompt-engineering",
+    "kv-cache",
+    "mcp",
+    "skills",
+    "token-optimization",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+exact = ["tiktoken>=0.7"]
+
+[project.urls]
+Homepage = "https://github.com/kirill-developer/agent-barber"
+Repository = "https://github.com/kirill-developer/agent-barber"
+Issues = "https://github.com/kirill-developer/agent-barber/issues"
+Changelog = "https://github.com/kirill-developer/agent-barber/blob/main/README.md"
+
+[project.scripts]
+agent-barber = "agent_barber.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

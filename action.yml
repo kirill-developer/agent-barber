@@ -1,0 +1,93 @@
+name: "Agent Barber Audit"
+description: "Run a read-only, KV-cache-safe context audit on AI agent config files and publish a Markdown summary."
+author: "agent-barber contributors"
+
+branding:
+  icon: "scissors"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Path (file or directory) to scan for agent context artifacts."
+    required: false
+    default: "."
+  harness:
+    description: "Target agent harness profile (claude-code, antigravity, codex, cursor, generic)."
+    required: false
+    default: "claude-code"
+  trace:
+    description: "Optional path to an agent trace file (JSON/JSONL) for dead-tool and oversized-output detection."
+    required: false
+    default: ""
+  model:
+    description: "Input-token pricing preset (claude_sonnet, openai_gpt41, gemini_25_pro)."
+    required: false
+    default: "claude_sonnet"
+  turns:
+    description: "Average turns per session for KV-cache cost modeling."
+    required: false
+    default: "30"
+  append-tokens:
+    description: "Average new tokens appended per turn."
+    required: false
+    default: "600"
+  fail-below:
+    description: "Optional minimum Prefix Hygiene Score (0-100); exits non-zero if score is lower or no artifacts are found."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install agent-barber
+      shell: bash
+      run: python3 -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Run agent-barber audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_HARNESS: ${{ inputs.harness }}
+        INPUT_TRACE: ${{ inputs.trace }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_TURNS: ${{ inputs.turns }}
+        INPUT_APPEND_TOKENS: ${{ inputs.append-tokens }}
+        INPUT_FAIL_BELOW: ${{ inputs.fail-below }}
+      run: |
+        set -uo pipefail
+        REPORT_FILE="$(mktemp)"
+        trap 'rm -f "$REPORT_FILE"' EXIT
+
+        CMD=(
+          agent-barber audit
+          --harness "$INPUT_HARNESS"
+          --model "$INPUT_MODEL"
+          --turns "$INPUT_TURNS"
+          --append-tokens "$INPUT_APPEND_TOKENS"
+          --format md
+          --out "$REPORT_FILE"
+        )
+        if [[ -n "$INPUT_TRACE" ]]; then
+          CMD+=(--trace "$INPUT_TRACE")
+        fi
+        if [[ -n "$INPUT_FAIL_BELOW" ]]; then
+          CMD+=(--fail-below "$INPUT_FAIL_BELOW")
+        fi
+        CMD+=(-- "$INPUT_PATH")
+
+        "${CMD[@]}"
+        EXIT_CODE=$?
+
+        if [[ -f "$REPORT_FILE" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [[ -f "$REPORT_FILE" ]]; then
+          cat "$REPORT_FILE"
+        fi
+
+        exit "$EXIT_CODE"
